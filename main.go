@@ -12,19 +12,19 @@ import (
 
 func main() {
 	db := config.ConnectDB()
+
 	err := db.AutoMigrate(
+		&models.User{},
 		&models.Restaurant{},
 		&models.MenuItem{},
 		&models.Order{},
 		&models.OrderItem{},
 	)
 	if err != nil {
-		log.Fatal("Migration failed:", err)
+		log.Fatal("migration failed: ", err)
 	}
 
-	log.Println("Database migrated successfully ✅")
 	r := gin.Default()
-
 	routes.SetupRoutes(r, db)
 	r.Run(":8080")
 }
