@@ -1,10 +1,11 @@
 package models
 
-import "gorm.io/gorm"
+import "time"
 
 type User struct {
-	gorm.Model
-	Username     string `json:"username" gorm:"unique;not null"`
-	PasswordHash string `json:"-" gorm:"not null"`
-	Role         string `json:"role" gorm:"default:user"`
+	ID           uint      `gorm:"column:id;primaryKey" json:"id"`
+	Username     string    `gorm:"column:username" json:"username"`
+	PasswordHash string    `gorm:"column:password_hash" json:"-"`
+	Role         string    `gorm:"column:role" json:"role"`
+	CreatedAt    time.Time `gorm:"column:created_at" json:"created_at"`
 }
