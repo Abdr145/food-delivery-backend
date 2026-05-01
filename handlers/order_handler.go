@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"food-delivery-backend/clients"
 	"food-delivery-backend/models"
 	"net/http"
 	"strconv"
@@ -10,11 +11,15 @@ import (
 )
 
 type OrderHandler struct {
-	DB *gorm.DB
+	DB                 *gorm.DB
+	NotificationClient *clients.NotificationClient
 }
 
 func NewOrderHandler(db *gorm.DB) *OrderHandler {
-	return &OrderHandler{DB: db}
+	return &OrderHandler{
+		DB:                 db,
+		NotificationClient: clients.NewNotificationClient(),
+	}
 }
 
 func (h *OrderHandler) GetOrders(c *gin.Context) {
@@ -34,6 +39,15 @@ func (h *OrderHandler) CreateOrder(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "create failed"})
 		return
 	}
+
+	if err := h.NotificationClient.SendOrderCreated(order); err != nil {
+		c.JSON(http.StatusCreated, gin.H{
+			"order":                order,
+			"notification_warning": err.Error(),
+		})
+		return
+	}
+
 	c.JSON(http.StatusCreated, order)
 }
 
