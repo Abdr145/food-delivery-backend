@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Food Delivery Admin</title>
+  <link rel="stylesheet" href="/frontend/styles.css?v=4">
+</head>
+<body>
+  <main id="auth-view" class="auth-view">
+    <section class="brand-panel" aria-label="Food Delivery">
+      <div class="brand-mark">FD</div>
+      <div>
+        <p class="eyebrow">Food Delivery</p>
+        <h1>Restaurant orders, menu, and delivery flow in one workspace.</h1>
+      </div>
+      <div class="brand-grid" aria-hidden="true">
+        <div class="ticket ticket-large">
+          <span>Order #24</span>
+          <strong>cooking</strong>
+          <small>2 menu items</small>
+        </div>
+        <div class="ticket">
+          <span>Central Pizza</span>
+          <strong>12 dishes</strong>
+        </div>
+        <div class="ticket">
+          <span>Notification</span>
+          <strong>online</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-card" aria-label="Authentication">
+      <div class="auth-head">
+        <div>
+          <p class="eyebrow">Account</p>
+          <h2 id="auth-title">Sign in</h2>
+        </div>
+        <span id="api-status" class="status">checking</span>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Authentication mode">
+        <button id="login-tab" class="segment active" type="button">Login</button>
+        <button id="register-tab" class="segment" type="button">Register</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <label>
+          Username
+          <input name="username" autocomplete="username" placeholder="demo" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" autocomplete="current-password" placeholder="demo1234" minlength="4" required>
+        </label>
+        <button id="auth-submit" class="primary-action" type="submit">Login</button>
+      </form>
+
+      <p id="auth-output" class="form-message"></p>
+    </section>
+  </main>
+
+  <main id="app-view" class="app-view" hidden>
+    <aside class="app-sidebar" aria-label="Workspace navigation">
+      <div class="brand-inline sidebar-brand">
+        <div class="brand-mark small">FD</div>
+        <div>
+          <strong>Food Delivery</strong>
+          <span id="session-user">Signed in</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Sections">
+        <a href="#restaurants-panel">
+          <span>Catalog</span>
+          <strong id="sidebar-restaurants-count">0</strong>
+        </a>
+        <a href="#menu-panel">
+          <span>Menu</span>
+          <strong id="sidebar-menu-count">0</strong>
+        </a>
+        <a href="#orders-panel">
+          <span>Orders</span>
+          <strong id="sidebar-orders-count">0</strong>
+        </a>
+      </nav>
+
+      <div class="side-note">
+        <span>Notification service</span>
+        <strong id="notification-status">checking</strong>
+      </div>
+    </aside>
+
+    <section class="app-main">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">Workspace</p>
+          <h2>Dashboard</h2>
+        </div>
+        <div class="header-actions">
+          <button id="refresh-all" class="ghost-button" type="button">Refresh</button>
+          <button id="logout-btn" class="danger-button logout-button" type="button">Logout</button>
+        </div>
+      </header>
+
+      <section class="ops-hero" aria-label="Operations overview">
+        <div>
+          <p class="eyebrow">Live board</p>
+          <h1>Orders, restaurants, and menu flow</h1>
+        </div>
+        <div class="hero-metrics">
+          <div>
+            <span>Active orders</span>
+            <strong id="active-orders-count">0</strong>
+          </div>
+          <div>
+            <span>Last sync</span>
+            <strong id="last-updated">Never</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Summary">
+        <article class="summary-card restaurant-card">
+          <span>Restaurants</span>
+          <strong id="restaurants-count">0</strong>
+          <small>Catalog locations</small>
+        </article>
+        <article class="summary-card menu-card">
+          <span>Menu items</span>
+          <strong id="menu-count">0</strong>
+          <small>Available dishes</small>
+        </article>
+        <article class="summary-card order-card">
+          <span>Orders</span>
+          <strong id="orders-count">0</strong>
+          <small>Total requests</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <article id="restaurants-panel" class="panel restaurants-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Catalog</p>
+              <h2>Restaurants</h2>
+            </div>
+            <button id="refresh-restaurants" class="icon-button" type="button" title="Refresh restaurants">Refresh</button>
+          </div>
+          <form id="restaurant-form" class="form-grid restaurant-form">
+            <input name="name" placeholder="Name" required>
+            <input name="address" placeholder="Address" required>
+            <input name="phone" placeholder="Phone">
+            <button type="submit">Create</button>
+          </form>
+          <div id="restaurants-list" class="list"></div>
+        </article>
+
+        <article id="menu-panel" class="panel menu-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Kitchen</p>
+              <h2>Menu</h2>
+            </div>
+            <button id="refresh-menu" class="icon-button" type="button" title="Refresh menu">Refresh</button>
+          </div>
+          <form id="menu-form" class="form-grid menu-form">
+            <input name="name" placeholder="Dish name" required>
+            <input name="price" placeholder="Price" type="number" min="0.01" step="0.01" required>
+            <select id="menu-restaurant-select" name="restaurant_id" required>
+              <option value="">Restaurant</option>
+            </select>
+            <button type="submit">Create</button>
+          </form>
+          <div id="menu-list" class="list menu-list"></div>
+        </article>
+
+        <article id="orders-panel" class="panel orders-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Operations</p>
+              <h2>Orders</h2>
+            </div>
+            <button id="refresh-orders" class="icon-button" type="button" title="Refresh orders">Refresh</button>
+          </div>
+          <div class="order-tools">
+            <form id="order-form" class="form-grid order-create">
+              <input name="user_name" placeholder="Customer" required>
+              <select id="order-menu-select" name="menu_item_id" required>
+                <option value="">Menu item</option>
+              </select>
+              <input name="quantity" placeholder="Qty" type="number" min="1" required>
+              <button type="submit">Create order</button>
+            </form>
+            <form id="status-form" class="form-grid status-form">
+              <select id="status-order-select" name="order_id" required>
+                <option value="">Order</option>
+              </select>
+              <select name="status" required>
+                <option value="accepted">accepted</option>
+                <option value="cooking">cooking</option>
+                <option value="delivering">delivering</option>
+                <option value="completed">completed</option>
+                <option value="cancelled">cancelled</option>
+              </select>
+              <button type="submit">Update</button>
+            </form>
+          </div>
+          <div id="orders-list" class="list orders-list"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <main id="client-view" class="client-view" hidden>
+    <section class="client-shell">
+      <header class="client-header">
+        <div class="brand-inline">
+          <div class="brand-mark small">FD</div>
+          <div>
+            <strong>Food Delivery</strong>
+            <span id="client-session-user">Signed in</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="client-refresh" class="ghost-button" type="button">Refresh</button>
+          <button class="danger-button logout-button" type="button">Logout</button>
+        </div>
+      </header>
+
+      <section class="client-hero" aria-label="Menu ordering">
+        <div>
+          <p class="eyebrow">Client</p>
+          <h1>Choose a dish and place your order.</h1>
+        </div>
+        <form id="client-order-form" class="client-order-form">
+          <select id="client-menu-select" name="menu_item_id" required>
+            <option value="">Menu item</option>
+          </select>
+          <input name="quantity" placeholder="Qty" type="number" min="1" value="1" required>
+          <button type="submit">Place order</button>
+        </form>
+      </section>
+
+      <section class="client-layout">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Restaurants</p>
+              <h2>Available kitchens</h2>
+            </div>
+          </div>
+          <div id="client-restaurants-list" class="list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow">Menu</p>
+              <h2>Today choices</h2>
+            </div>
+          </div>
+          <div id="client-menu-list" class="client-menu-list"></div>
+        </article>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/frontend/app.js?v=2"></script>
+</body>
+</html>
