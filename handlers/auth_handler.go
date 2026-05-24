@@ -29,6 +29,11 @@ type LoginInput struct {
 	Password string `json:"password" binding:"required"`
 }
 
+type UpdateRoleInput struct {
+	Username string `json:"username" binding:"required"`
+	Role     string `json:"role" binding:"required,oneof=client admin restaurant"`
+}
+
 func (h *AuthHandler) Register(c *gin.Context) {
 	var input RegisterInput
 	if err := c.ShouldBindJSON(&input); err != nil {
@@ -51,7 +56,7 @@ func (h *AuthHandler) Register(c *gin.Context) {
 	user := models.User{
 		Username:     input.Username,
 		PasswordHash: string(hash),
-		Role:         "user",
+		Role:         "client",
 	}
 
 	if err := h.DB.Create(&user).Error; err != nil {
@@ -94,4 +99,42 @@ func (h *AuthHandler) Login(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"token": token})
+}
+
+func (h *AuthHandler) Profile(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+
+	c.JSON(http.StatusOK, gin.H{
+		"id":       userID,
+		"username": c.GetString("username"),
+		"role":     c.GetString("role"),
+	})
+}
+
+func (h *AuthHandler) UpdateUserRole(c *gin.Context) {
+	var input UpdateRoleInput
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	var user models.User
+	if err := h.DB.Where("username = ?", input.Username).First(&user).Error; err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "user not found"})
+		return
+	}
+
+	if err := h.DB.Model(&user).Update("role", input.Role).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to update role"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "role updated successfully",
+		"user": gin.H{
+			"id":       user.ID,
+			"username": user.Username,
+			"role":     input.Role,
+		},
+	})
 }

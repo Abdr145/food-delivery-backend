@@ -14,7 +14,8 @@ FROM alpine:3.21
 
 WORKDIR /app
 COPY --from=builder /bin/app /app/app
+COPY --from=builder /app/frontend /app/frontend
 
-EXPOSE 8080
+EXPOSE 8080 8081
 
 CMD ["/app/app"]

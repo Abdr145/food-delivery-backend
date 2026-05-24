@@ -15,6 +15,11 @@ type NotificationClient struct {
 	baseURL string
 }
 
+type OrderNotifier interface {
+	SendOrderCreated(order models.Order) error
+	CheckHealth() error
+}
+
 type OrderNotificationRequest struct {
 	OrderID    uint   `json:"order_id"`
 	UserName   string `json:"user_name"`
@@ -52,6 +57,18 @@ func (c *NotificationClient) SendOrderCreated(order models.Order) error {
 		SetHeader("Content-Type", "application/json").
 		SetBody(payload).
 		Post("/notify")
+	if err != nil {
+		return err
+	}
+	if resp.IsError() {
+		return fmt.Errorf("notification service returned %s: %s", resp.Status(), resp.String())
+	}
+
+	return nil
+}
+
+func (c *NotificationClient) CheckHealth() error {
+	resp, err := c.client.R().Get("/health")
 	if err != nil {
 		return err
 	}

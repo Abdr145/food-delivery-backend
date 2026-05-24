@@ -1,4 +1,4 @@
-DB_URL=postgres://postgres:1234@localhost:5432/food_delivery?sslmode=disable
+DB_URL ?= postgres://postgres:postgres@localhost:5432/food_delivery?sslmode=disable
 
 migrate-up:
 	migrate -path db/migrations -database "$(DB_URL)" up
@@ -14,3 +14,6 @@ migrate-version:
 
 migrate-force:
 	migrate -path db/migrations -database "$(DB_URL)" force $(version)
+
+test:
+	go test ./...

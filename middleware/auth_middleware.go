@@ -54,3 +54,21 @@ func AuthMiddleware() gin.HandlerFunc {
 		c.Next()
 	}
 }
+
+func RequireRole(allowedRoles ...string) gin.HandlerFunc {
+	roleSet := make(map[string]struct{}, len(allowedRoles))
+	for _, role := range allowedRoles {
+		roleSet[role] = struct{}{}
+	}
+
+	return func(c *gin.Context) {
+		role := c.GetString("role")
+		if _, ok := roleSet[role]; !ok {
+			c.JSON(http.StatusForbidden, gin.H{"error": "forbidden"})
+			c.Abort()
+			return
+		}
+
+		c.Next()
+	}
+}

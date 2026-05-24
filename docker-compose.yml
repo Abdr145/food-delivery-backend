@@ -8,10 +8,13 @@ services:
       - "8080:8080"
     environment:
       DB_DSN: host=db user=postgres password=postgres dbname=food_delivery port=5432 sslmode=disable
-      NOTIFICATION_SERVICE_URL: http://notification-service:8080
+      JWT_SECRET: food-delivery-secret
+      NOTIFICATION_SERVICE_URL: http://notification-service:8081
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       notification-service:
         condition: service_started
 
@@ -25,17 +28,32 @@ services:
     environment:
       PORT: 8081
 
+  migrate:
+    image: migrate/migrate:v4.17.1
+    volumes:
+      - ./db/migrations:/migrations
+    command:
+      [
+        "-path",
+        "/migrations",
+        "-database",
+        "postgres://postgres:postgres@db:5432/food_delivery?sslmode=disable",
+        "up"
+      ]
+    depends_on:
+      db:
+        condition: service_healthy
+
   db:
-    image: postgres:15
+    image: postgres:17
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: food_delivery
     ports:
-      - "5432:5432"
+      - "5430:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/migrations/000001_init_schema.up.sql:/docker-entrypoint-initdb.d/000001_init_schema.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d food_delivery"]
       interval: 5s
